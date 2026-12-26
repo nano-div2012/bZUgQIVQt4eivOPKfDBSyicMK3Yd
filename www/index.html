@@ -1,11 +1,113 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulasi Konveksi 2027</title>
+<meta name="claude:search" content="Aplikasi nota konveksi: isi model, jumlah kodi dan harga per kodi, lalu hitung total, potongan bon dan sisa. Dilengkapi kalkulator. Tampilan biru denim dengan garis jahitan.">
+<style>
+:root{color-scheme:light;--bg:#e9eef5;--card:#fff;--ink:#17233b;--mute:#56627a;--denim:#24447a;--on:#fff;--thread:#d99a1c;--line:#c5cede;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101827;--card:#1a2538;--ink:#eaf0fa;--mute:#a5b1c8;--denim:#8fb2f0;--on:#0f1a2e;--line:#35445f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101827;--card:#1a2538;--ink:#eaf0fa;--mute:#a5b1c8;--denim:#8fb2f0;--on:#0f1a2e;--line:#35445f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:1.45rem;margin:4px 0 14px;padding-bottom:10px;border-bottom:3px dashed var(--thread)}
+h2{font-size:1.05rem;margin:22px 0 8px}
+section{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:8px}
+input{display:block;width:100%;margin-top:3px;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px}
+.row{display:flex;justify-content:space-between;gap:8px;margin:4px 0;font-variant-numeric:tabular-nums}
+.big{font-size:1.4rem;font-weight:700;color:var(--denim);border-top:2px dashed var(--thread);padding-top:8px}
+button{font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--denim);color:var(--on);border:0;width:100%;font-weight:600}
+.del{padding:4px 10px;font-size:.85rem}
+#layar{text-align:right;font-size:1.8rem;min-height:2.6rem;overflow-wrap:anywhere;margin-bottom:8px}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<main>
+<h1>Kalkulasi Konveksi 2027</h1>
+<div id="list"></div>
+<button class="main" id="add">Tambah model</button>
+<h2>Rekap nota</h2>
+<section>
+<div class="row big"><span>Total</span><span id="total"></span></div>
+<label>Dipotong bon (Rp)<input id="bon" inputmode="numeric" placeholder="0"></label>
+<div class="row big"><span id="ket">Sisa</span><span id="sisa"></span></div>
+</section>
+<button id="reset" style="width:100%">Hapus nota</button>
+<h2>Kalkulator</h2>
+<section><output id="layar" style="display:block">0</output><div id="pad"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rp=n=>(n<0?'-':'')+'Rp '+Math.abs(Math.round(n)).toLocaleString('id-ID');
+const uang=s=>+String(s).replace(/\D/g,'')||0;
+const des=s=>Math.max(0,parseFloat(String(s).replace(',','.'))||0);
+let d={items:[{m:'',j:'',h:''}],bon:''};
+try{const s=JSON.parse(localStorage.getItem('nota'));if(s&&s.items)d=s}catch(e){}
+
+function hitung(){
+  let t=0;
+  d.items.forEach((x,i)=>{const s=des(x.j)*uang(x.h);t+=s;$('s'+i).textContent=rp(s)});
+  const sisa=t-uang(d.bon);
+  $('total').textContent=rp(t);
+  $('sisa').textContent=rp(sisa);
+  $('ket').textContent=sisa<0?'Sisa (bon lebih)':'Sisa';
+  try{localStorage.setItem('nota',JSON.stringify(d))}catch(e){}
+}
+function gambar(){
+  $('list').textContent='';
+  d.items.forEach((x,i)=>{
+    const e=document.createElement('section');
+    e.innerHTML=`<label>Model<input data-k="m" placeholder="Contoh: Kemeja"></label>
+<label>Jumlah (kodi)<input data-k="j" inputmode="decimal" placeholder="0"></label>
+<label>Harga per kodi (Rp)<input data-k="h" inputmode="numeric" placeholder="0"></label>
+<div class="row"><b>Total model</b><b id="s${i}"></b></div>`;
+    e.querySelectorAll('input').forEach(n=>{
+      const k=n.dataset.k;n.value=x[k];
+      n.oninput=()=>{if(k==='h'){const v=uang(n.value);n.value=v?v.toLocaleString('id-ID'):''}x[k]=n.value;hitung()};
+    });
+    if(d.items.length>1){
+      const b=document.createElement('button');b.className='del';b.textContent='Hapus model';
+      b.onclick=()=>{d.items.splice(i,1);gambar()};e.append(b);
+    }
+    $('list').append(e);
+  });
+  $('bon').value=d.bon;
+  hitung();
+}
+$('add').onclick=()=>{d.items.push({m:'',j:'',h:''});gambar()};
+$('bon').oninput=e=>{const v=uang(e.target.value);d.bon=e.target.value=v?v.toLocaleString('id-ID'):'';hitung()};
+let yakin=false;
+$('reset').onclick=e=>{
+  if(!yakin){yakin=true;e.target.textContent='Ketuk lagi untuk menghapus';setTimeout(()=>{yakin=false;e.target.textContent='Hapus nota'},3000);return}
+  yakin=false;e.target.textContent='Hapus nota';d={items:[{m:'',j:'',h:''}],bon:''};gambar();
+};
+
+let now='0',prev=null,op=null,baru=true;
+const fn={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>b?a/b:NaN};
+function tekan(k){
+  if(k==='C'){now='0';prev=op=null;baru=true}
+  else if(now==='Tidak bisa')return;
+  else if(k==='⌫'){now=baru?'0':now.slice(0,-1)||'0'}
+  else if(/\d/.test(k)){now=baru||now==='0'?(k==='000'?'0':k):now+k;baru=false}
+  else if(k===','){if(baru)now='0';if(!now.includes('.'))now+='.';baru=false}
+  else{
+    if(op&&(!baru||k==='=')){const r=fn[op](prev,+now);now=Number.isFinite(r)?String(+r.toPrecision(12)):'Tidak bisa';baru=true;op=null}
+    if(k!=='='&&now!=='Tidak bisa'){prev=+now;op=k;baru=true}
+  }
+  const [a,b]=now.split('.');
+  $('layar').textContent=now==='Tidak bisa'||now.includes('e')?now:(a==='-0'?'-0':Number(a).toLocaleString('id-ID'))+(b!==undefined?','+b:'');
+}
+['C','⌫','÷','×','7','8','9','−','4','5','6','+','1','2','3','=','0','000',','].forEach(k=>{
+  const b=document.createElement('button');b.textContent=k;
+  if(k==='='){b.className='main';b.style.gridRow='span 2'}
+  b.onclick=()=>tekan(k);$('pad').append(b);
+});
+gambar();
+</script>
 </body>
 </html>

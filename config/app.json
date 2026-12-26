@@ -1,6 +1,16 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
+  "appName": "Alat hitung konveksi 2027",
+  "packageName": "com.web2apk.alathitungkonveksi202ofe",
   "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "permissions": [
+    "notification",
+    "camera",
+    "audio",
+    "location",
+    "file_manager",
+    "bluetooth",
+    "vibrate",
+    "wifi_state",
+    "wake_lock"
+  ]
 }
